@@ -90,6 +90,7 @@ COPY packages/ui /source/ui
 COPY packages/umbreld /source/umbreld
 COPY packages/os/overlay /source/overlay
 COPY packages/os/overlay-pi /source/overlay-pi
+COPY packages/os/branding /source/branding
 RUN find /source -type d -exec chmod 0755 {} + && \
     find /source -type f -perm /0111 -exec chmod 0755 {} + && \
     find /source -type f ! -perm /0111 -exec chmod 0644 {} + && \
@@ -908,6 +909,9 @@ WORKDIR /
 
 # Copy in filesystem overlay
 COPY --from=source /source/overlay /
+COPY --from=source /source/branding /usr/share/zivnz/branding
+COPY packages/os/build-steps /build-steps
+RUN /build-steps/setup-zivnz-desktop.sh && rm -rf /build-steps
 
 # The common overlay is shared with arm64 builds, so add the NVIDIA runtime
 # after copying it and only when the runtime binary exists on amd64. The

@@ -247,17 +247,30 @@ function build_root_fs() {
     # In CI, refs other than the default branch use their own cache scope and read the
     # default branch's as well. See UMBRELOS_CACHE_SCOPE_SUFFIX in .github/workflows/ci.yml.
     local cache_suffix="${UMBRELOS_CACHE_SCOPE_SUFFIX:-}"
-    cache_to="--cache-to type=gha,mode=max,scope=umbrelos-${arch}${cache_suffix}"
-    if [ "${SKIP_CACHE_EXPORT:-false}" = "true" ]; then
-        cache_to=""
+    local cache_args=()
+
+    # GitLab CI can use the project container registry as a persistent BuildKit
+    # cache. Keep GitHub Actions cache support for upstream-compatible builds.
+    if [ -n "${BUILDKIT_CACHE_FROM:-}" ]; then
+        cache_args+=(--cache-from "${BUILDKIT_CACHE_FROM}")
+    elif [ "${GITHUB_ACTIONS:-false}" = "true" ]; then
+        cache_args+=(--cache-from "type=gha,scope=umbrelos-${arch}${cache_suffix}")
+        if [ -n "${cache_suffix}" ]; then
+            cache_args+=(--cache-from "type=gha,scope=umbrelos-${arch}")
+        fi
     fi
+
+    if [ -n "${BUILDKIT_CACHE_TO:-}" ]; then
+        cache_args+=(--cache-to "${BUILDKIT_CACHE_TO}")
+    elif [ "${GITHUB_ACTIONS:-false}" = "true" ] && [ "${SKIP_CACHE_EXPORT:-false}" != "true" ]; then
+        cache_args+=(--cache-to "type=gha,mode=max,scope=umbrelos-${arch}${cache_suffix}")
+    fi
+
     # Note that we run the build context in ../../ so the build process has access to the
     # entire repo to copy in umbreld stuff.
     docker buildx build \
         --builder "${BUILDX_BUILDER}" \
-        --cache-from type=gha,scope=umbrelos-${arch}${cache_suffix} \
-        ${cache_suffix:+--cache-from type=gha,scope=umbrelos-${arch}} \
-        ${cache_to} \
+        "${cache_args[@]}" \
         --platform "linux/${platform_arch}" \
         --build-arg BASE_VARIANT="${base_variant}" \
         --file umbrelos.Dockerfile \

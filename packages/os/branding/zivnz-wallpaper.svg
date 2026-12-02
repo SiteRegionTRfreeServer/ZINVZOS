@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#090711"/><stop offset=".52" stop-color="#171126"/><stop offset="1" stop-color="#080812"/></linearGradient>
+    <radialGradient id="orb1"><stop stop-color="#7c3aed" stop-opacity=".42"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0"/></radialGradient>
+    <radialGradient id="orb2"><stop stop-color="#4f46e5" stop-opacity=".28"/><stop offset="1" stop-color="#4f46e5" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M64 0H0V64" fill="none" stroke="#bba7ff" stroke-opacity=".055" stroke-width="1"/></pattern>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#bg)"/><rect width="1920" height="1080" fill="url(#grid)"/>
+  <ellipse cx="1450" cy="320" rx="720" ry="650" fill="url(#orb1)"/><ellipse cx="400" cy="900" rx="700" ry="560" fill="url(#orb2)"/>
+  <path d="M1120 160 L1640 160 L1280 540 L1640 540 L1570 860 L1030 860 L1390 480 L1030 480 Z" fill="none" stroke="#a78bfa" stroke-opacity=".10" stroke-width="3"/>
+  <g transform="translate(120 430)">
+    <text x="0" y="0" fill="#f8f7ff" font-family="DejaVu Sans, sans-serif" font-size="94" font-weight="700" letter-spacing="12">ZIVNZ</text>
+    <text x="8" y="58" fill="#b9a7df" font-family="DejaVu Sans, sans-serif" font-size="22" letter-spacing="8">OPERATING SYSTEM</text>
+    <rect x="8" y="94" width="120" height="4" rx="2" fill="#a78bfa"/>
+  </g>
+</svg>
