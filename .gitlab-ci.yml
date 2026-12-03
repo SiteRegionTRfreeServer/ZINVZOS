@@ -10,10 +10,8 @@ stages:
 
 variables:
   GIT_DEPTH: "0"
-  DOCKER_TLS_CERTDIR: "/certs"
-  DOCKER_HOST: "tcp://docker:2376"
-  DOCKER_TLS_VERIFY: "1"
-  DOCKER_CERT_PATH: "$DOCKER_TLS_CERTDIR/client"
+  DOCKER_TLS_CERTDIR: ""
+  DOCKER_HOST: "tcp://docker:2375"
 
 validate:
   stage: validate
@@ -32,6 +30,7 @@ build-amd64:
   services:
     - name: docker:27.5.1-dind
       alias: docker
+      command: ["--tls=false"]
   timeout: 4h
   needs:
     - validate
