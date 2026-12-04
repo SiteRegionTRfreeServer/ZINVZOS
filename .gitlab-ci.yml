@@ -39,7 +39,8 @@ build-amd64:
       - .slitaz-work/x86_64/cache/stable/
     policy: pull-push
   before_script:
-    - apt-get update && apt-get install -y --no-install-recommends bash mercurial ca-certificates curl xorriso mtools cpio gzip xz coreutils findutils gawk sed tar xz-utils && rm -rf /var/lib/apt/lists/*
+    - set -eu
+    - apt-get update && apt-get install -y --no-install-recommends bash mercurial ca-certificates curl xorriso mtools cpio gzip coreutils findutils gawk sed tar xz-utils && rm -rf /var/lib/apt/lists/*
   script:
     - ./scripts/build-slitaz.sh
     - test -n "$(find dist -maxdepth 1 -type f -name '*.iso' -print -quit)"
