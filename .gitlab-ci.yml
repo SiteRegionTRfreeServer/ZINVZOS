@@ -15,7 +15,7 @@ variables:
 
 validate:
   stage: validate
-  image: alpine:3.21
+  image: debian:bookworm-slim
   script:
     - sh -n scripts/build-slitaz.sh
     - test -s distro/slitaz/receipt
@@ -39,7 +39,7 @@ build-amd64:
       - .slitaz-work/x86_64/cache/stable/
     policy: pull-push
   before_script:
-    - apk add --no-cache bash mercurial ca-certificates curl xorriso mtools cpio gzip xz coreutils findutils gawk sed tar
+    - apt-get update && apt-get install -y --no-install-recommends bash mercurial ca-certificates curl xorriso mtools cpio gzip xz coreutils findutils gawk sed tar && rm -rf /var/lib/apt/lists/*
   script:
     - ./scripts/build-slitaz.sh
     - test -n "$(find dist -maxdepth 1 -type f -name '*.iso' -print -quit)"
