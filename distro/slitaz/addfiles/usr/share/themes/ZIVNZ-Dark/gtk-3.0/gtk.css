@@ -1,0 +1,43 @@
+/* ZIVNZ dark GTK3 theme: charcoal surfaces with a restrained red accent. */
+@define-color theme_bg_color #101014;
+@define-color theme_fg_color #f2f2f5;
+@define-color theme_base_color #19191f;
+@define-color theme_text_color #f2f2f5;
+@define-color theme_selected_bg_color #f71229;
+@define-color theme_selected_fg_color #ffffff;
+@define-color theme_unfocused_bg_color #101014;
+@define-color theme_unfocused_fg_color #d8d8dc;
+@define-color accent_color #ff3038;
+@define-color accent_bg_color #f71229;
+@define-color accent_fg_color #ffffff;
+
+window, dialog, popover, menu {
+  background-color: #101014;
+  color: #f2f2f5;
+}
+headerbar, .titlebar {
+  background-color: #19191f;
+  color: #ffffff;
+  border-bottom: 1px solid #ff3038;
+}
+button {
+  background-image: none;
+  background-color: #19191f;
+  color: #f2f2f5;
+  border: 1px solid #383840;
+  border-radius: 6px;
+}
+button:hover, button:checked {
+  background-color: #f71229;
+  color: #ffffff;
+  border-color: #ff3038;
+}
+entry, textview, treeview, list, .view {
+  background-color: #19191f;
+  color: #f2f2f5;
+  border-color: #383840;
+}
+selection, *:selected {
+  background-color: #f71229;
+  color: #ffffff;
+}
