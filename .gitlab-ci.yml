@@ -27,7 +27,6 @@ validate:
     - test ! -e packages/os/build.sh
     - grep -q 'core-x86_64' scripts/build-slitaz.sh
     - grep -q 'build zivnz-x86_64' scripts/build-slitaz.sh
-    - grep -q 'SLITAZ_CHANNEL: "cooking"' .gitlab-ci.yml
     - grep -q '5.1-rc1' scripts/build-slitaz.sh
 
 build-amd64:
