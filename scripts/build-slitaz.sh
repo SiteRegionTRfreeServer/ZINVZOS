@@ -43,6 +43,8 @@ cp -a "$CUSTOM_DIR/addfiles/." "$FLAVOR_DIR/addfiles/"
 cp "$CUSTOM_DIR/distro.sh" "$FLAVOR_DIR/distro.sh"
 chmod +x "$FLAVOR_DIR/distro.sh"
 export SLITAZ="$WORK_DIR"
+echo "Metier layers.sh diagnostic (lines 370-385):" >&2
+nl -ba "$METIER_DIR/lib/layers.sh" | sed -n "370,385p" >&2
 bash "$METIER_DIR/metier" version
 bash "$METIER_DIR/metier" check zivnz-x86_64
 bash "$METIER_DIR/metier" build zivnz-x86_64 --arch x86_64 --channel "$CHANNEL" --compression xz --base "$WORK_DIR" --output "$ROOT_DIR/dist"
