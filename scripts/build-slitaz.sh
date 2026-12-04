@@ -22,7 +22,7 @@ command -v hg >/dev/null 2>&1 || { echo "Missing required tool: mercurial (hg)" 
 
 mkdir -p "$WORK_DIR/src" "$WORK_DIR/repos" "$WORK_DIR/x86_64/cache/$CHANNEL" "$ROOT_DIR/dist"
 
-if [ ! -x "$METIER_DIR/metier" ]; then
+if [ ! -x bash "$METIER_DIR/metier" ]; then
     rm -rf "$METIER_DIR"
     hg clone "$METIER_URL" "$METIER_DIR"
 else
@@ -51,9 +51,9 @@ cp "$CUSTOM_DIR/distro.sh" "$FLAVOR_DIR/distro.sh"
 chmod +x "$FLAVOR_DIR/distro.sh"
 
 export SLITAZ="$WORK_DIR"
-"$METIER_DIR/metier" version
-"$METIER_DIR/metier" check zivnz-x86_64
-"$METIER_DIR/metier" build zivnz-x86_64 \
+bash "$METIER_DIR/metier" version
+bash "$METIER_DIR/metier" check zivnz-x86_64
+bash "$METIER_DIR/metier" build zivnz-x86_64 \
     --arch x86_64 \
     --channel "$CHANNEL" \
     --compression xz \

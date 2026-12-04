@@ -39,7 +39,7 @@ build-amd64:
       - .slitaz-work/x86_64/cache/stable/
     policy: pull-push
   before_script:
-    - apk add --no-cache mercurial ca-certificates curl xorriso mtools cpio gzip xz coreutils findutils gawk sed tar
+    - apk add --no-cache bash mercurial ca-certificates curl xorriso mtools cpio gzip xz coreutils findutils gawk sed tar
   script:
     - ./scripts/build-slitaz.sh
     - test -n "$(find dist -maxdepth 1 -type f -name '*.iso' -print -quit)"
