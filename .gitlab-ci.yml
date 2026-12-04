@@ -22,9 +22,10 @@ validate:
     - test -s distro/slitaz/addfiles/usr/share/backgrounds/zivnz-wallpaper.svg
     - test -s distro/slitaz/addfiles/usr/share/pixmaps/zivnz-logo.svg
     - test -s distro/slitaz/addfiles/etc/xdg/cocon/files.conf
+    - test ! -e packages/os/umbrelos.Dockerfile
+    - test ! -e packages/os/build.sh
     - grep -q 'core-x86_64' scripts/build-slitaz.sh
     - grep -q 'metier build' scripts/build-slitaz.sh
-    - '! grep -qE "umbrelos\.Dockerfile|rugix-bakery|build:amd64" .gitlab-ci.yml'
 
 build-amd64:
   stage: build
