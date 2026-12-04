@@ -11,7 +11,6 @@ stages:
 variables:
   GIT_DEPTH: "0"
   SLITAZ_CHANNEL: "cooking"
-  SLITAZ_RELEASE: "5.1-rc1"
   SLITAZ_WORKSPACE: "$CI_PROJECT_DIR/.slitaz-work"
 
 validate:
@@ -27,7 +26,6 @@ validate:
     - test ! -e packages/os/build.sh
     - grep -q 'core-x86_64' scripts/build-slitaz.sh
     - grep -q 'build zivnz-x86_64' scripts/build-slitaz.sh
-    - grep -q '5.1-rc1' scripts/build-slitaz.sh
 
 build-amd64:
   stage: build
