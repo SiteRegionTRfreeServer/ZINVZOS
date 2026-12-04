@@ -3,6 +3,7 @@ set -eu
 ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 WORK_DIR=${SLITAZ_WORKSPACE:-"$ROOT_DIR/.slitaz-work"}
 CHANNEL=${SLITAZ_CHANNEL:-stable}
+RELEASE=${SLITAZ_RELEASE:-5.1-RC1}
 METIER_URL=${SLITAZ_METIER_URL:-https://hg.slitaz.org/metier}
 FLAVORS_URL=${SLITAZ_FLAVORS_URL:-https://hg.slitaz.org/flavors}
 METIER_DIR="$WORK_DIR/src/metier"
@@ -56,6 +57,6 @@ chmod +x "$FLAVOR_DIR/distro.sh"
 export SLITAZ="$WORK_DIR"
 bash "$METIER_DIR/metier" version
 bash "$METIER_DIR/metier" check zivnz-x86_64
-bash "$METIER_DIR/metier" build zivnz-x86_64 --arch x86_64 --channel "$CHANNEL" --compression xz --base "$WORK_DIR" --output "$ROOT_DIR/dist"
+bash "$METIER_DIR/metier" build zivnz-x86_64 --arch x86_64 --channel "$CHANNEL" --release "$RELEASE" --compression xz --base "$WORK_DIR" --output "$ROOT_DIR/dist"
 echo "ZIVNZ ISO output:"
 find "$ROOT_DIR/dist" -maxdepth 1 -type f -name '*.iso' -print
