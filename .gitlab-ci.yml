@@ -10,7 +10,8 @@ stages:
 
 variables:
   GIT_DEPTH: "0"
-  SLITAZ_CHANNEL: "stable"
+  SLITAZ_CHANNEL: "cooking"
+  SLITAZ_RELEASE: "5.1-rc1"
   SLITAZ_WORKSPACE: "$CI_PROJECT_DIR/.slitaz-work"
 
 validate:
@@ -26,6 +27,8 @@ validate:
     - test ! -e packages/os/build.sh
     - grep -q 'core-x86_64' scripts/build-slitaz.sh
     - grep -q 'build zivnz-x86_64' scripts/build-slitaz.sh
+    - grep -q 'SLITAZ_CHANNEL: "cooking"' .gitlab-ci.yml
+    - grep -q '5.1-rc1' scripts/build-slitaz.sh
 
 build-amd64:
   stage: build
@@ -34,9 +37,9 @@ build-amd64:
   needs:
     - validate
   cache:
-    key: "slitaz-5.1-x86_64-stable"
+    key: "slitaz-5.1-x86_64-cooking"
     paths:
-      - .slitaz-work/x86_64/cache/stable/
+      - .slitaz-work/x86_64/cache/cooking/
     policy: pull-push
   before_script:
     - set -eu
