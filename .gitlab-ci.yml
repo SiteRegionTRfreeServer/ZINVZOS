@@ -40,7 +40,7 @@ build-amd64:
     policy: pull-push
   before_script:
     - set -eu
-    - apt-get update && apt-get install -y --no-install-recommends bash mercurial ca-certificates curl xorriso mtools cpio gzip coreutils findutils gawk sed tar xz-utils grub-common grub-efi-amd64-bin && rm -rf /var/lib/apt/lists/*
+    - apt-get update && apt-get install -y --no-install-recommends bash mercurial ca-certificates curl xorriso mtools cpio gzip coreutils findutils gawk sed tar xz-utils grub-common grub-efi-amd64-bin bsdextrautils && rm -rf /var/lib/apt/lists/*
   script:
     - ./scripts/build-slitaz.sh
     - test -n "$(find dist -maxdepth 1 -type f -name '*.iso' -print -quit)"
