@@ -2,8 +2,8 @@
 set -eu
 ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 WORK_DIR=${SLITAZ_WORKSPACE:-"$ROOT_DIR/.slitaz-work"}
-CHANNEL=${SLITAZ_CHANNEL:-stable}
-RELEASE=${SLITAZ_RELEASE:-5.1-RC1}
+CHANNEL=${SLITAZ_CHANNEL:-cooking}
+RELEASE=${SLITAZ_RELEASE:-5.1-rc1}
 METIER_URL=${SLITAZ_METIER_URL:-https://hg.slitaz.org/metier}
 FLAVORS_URL=${SLITAZ_FLAVORS_URL:-https://hg.slitaz.org/flavors}
 METIER_DIR="$WORK_DIR/src/metier"
