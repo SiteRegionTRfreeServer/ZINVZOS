@@ -29,7 +29,7 @@ validate:
 
 build-amd64:
   stage: build
-  image: alpine:3.21
+  image: debian:bookworm-slim
   timeout: 1h
   needs:
     - validate
