@@ -25,7 +25,7 @@ validate:
     - test ! -e packages/os/umbrelos.Dockerfile
     - test ! -e packages/os/build.sh
     - grep -q 'core-x86_64' scripts/build-slitaz.sh
-    - grep -q 'metier build' scripts/build-slitaz.sh
+    - grep -q 'build zivnz-x86_64' scripts/build-slitaz.sh
 
 build-amd64:
   stage: build
