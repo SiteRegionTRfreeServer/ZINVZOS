@@ -23,6 +23,17 @@ if [ ! -x "$METIER_DIR/metier" ]; then
 else
     hg -R "$METIER_DIR" pull -u
 fi
+# The current upstream Metier revision has one un-commented prose line
+# in layers.sh; dash/bash execute it as a command and abort the build.
+METIER_LAYERS="$METIER_DIR/lib/layers.sh"
+if [ -f "$METIER_LAYERS" ] && grep -Fqx 'one menu entry per layer follow, the biggest first.' "$METIER_LAYERS"; then
+    sed -i 's/^one menu entry per layer follow, the biggest first\./# one menu entry per layer follow, the biggest first./' "$METIER_LAYERS"
+fi
+if [ -f "$METIER_LAYERS" ] && grep -Fqx 'one menu entry per layer follow, the biggest first.' "$METIER_LAYERS"; then
+    echo "Failed to patch the malformed upstream Metier comment." >&2
+    exit 1
+fi
+
 if [ ! -d "$FLAVORS_DIR/.hg" ]; then
     rm -rf "$FLAVORS_DIR"
     hg clone "$FLAVORS_URL" "$FLAVORS_DIR"
@@ -43,8 +54,6 @@ cp -a "$CUSTOM_DIR/addfiles/." "$FLAVOR_DIR/addfiles/"
 cp "$CUSTOM_DIR/distro.sh" "$FLAVOR_DIR/distro.sh"
 chmod +x "$FLAVOR_DIR/distro.sh"
 export SLITAZ="$WORK_DIR"
-echo "Metier layers.sh diagnostic (lines 370-385):" >&2
-nl -ba "$METIER_DIR/lib/layers.sh" | sed -n "370,385p" >&2
 bash "$METIER_DIR/metier" version
 bash "$METIER_DIR/metier" check zivnz-x86_64
 bash "$METIER_DIR/metier" build zivnz-x86_64 --arch x86_64 --channel "$CHANNEL" --compression xz --base "$WORK_DIR" --output "$ROOT_DIR/dist"
