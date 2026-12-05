@@ -13,12 +13,12 @@ if [ -s "$ROOTFS/etc/os-release" ]; then
     cp "$ROOTFS/etc/os-release" "$ROOTFS/usr/lib/os-release"
 fi
 if [ ! -f "$ROOTFS/etc/issue" ]; then
-    printf 'ZIVNZ OS 0.2.0\\n' > "$ROOTFS/etc/issue"
+    printf 'ZIVNZ OS 0.2.0\n' > "$ROOTFS/etc/issue"
 fi
 
 # SliTaz selects the graphical session through applications.conf.
 # Set both the system default and the live user's skeleton default.
-printf 'WINDOW_MANAGER="openbox-session"\\n' > "$ROOTFS/etc/slitaz/applications.conf"
+printf 'WINDOW_MANAGER="openbox-session"\n' > "$ROOTFS/etc/slitaz/applications.conf"
 cp "$ROOTFS/etc/slitaz/applications.conf" \
     "$ROOTFS/etc/skel/.config/slitaz/applications.conf"
 
@@ -27,7 +27,7 @@ if [ -f "$ROOTFS/etc/rcS.conf" ]; then
     if grep -q '^LOGIN_MANAGER=' "$ROOTFS/etc/rcS.conf"; then
         sed -i 's/^LOGIN_MANAGER=.*/LOGIN_MANAGER="slim"/' "$ROOTFS/etc/rcS.conf"
     else
-        printf '\\nLOGIN_MANAGER="slim"\\n' >> "$ROOTFS/etc/rcS.conf"
+        printf '\nLOGIN_MANAGER="slim"\n' >> "$ROOTFS/etc/rcS.conf"
     fi
 fi
 
