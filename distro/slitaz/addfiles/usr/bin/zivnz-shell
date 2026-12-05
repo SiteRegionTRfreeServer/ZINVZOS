@@ -1,0 +1,45 @@
+#!/bin/sh
+# ZIVNZ Desktop Shell - first native ZIVNZ launcher/panel.
+set -eu
+
+if ! command -v gtkdialog >/dev/null 2>&1; then
+    echo "ZIVNZ Desktop: gtkdialog is required." >&2
+    exit 1
+fi
+
+MAIN='
+<window title="ZIVNZ Desktop" decorated="false" resizable="false" type-hint="dock">
+  <hbox spacing="8" border-width="8">
+    <button tooltip-text="Open ZIVNZ Control Center">
+      <label>◆ ZIVNZ</label>
+      <action>zivnz-control-center &amp;</action>
+    </button>
+    <button tooltip-text="Open the file manager">
+      <label>Files</label>
+      <action>zivnz-launch files &amp;</action>
+    </button>
+    <button tooltip-text="Open a terminal">
+      <label>Terminal</label>
+      <action>zivnz-launch terminal &amp;</action>
+    </button>
+    <button tooltip-text="Manage software">
+      <label>Software</label>
+      <action>zivnz-launch packages &amp;</action>
+    </button>
+    <button tooltip-text="System monitor">
+      <label>System</label>
+      <action>zivnz-launch monitor &amp;</action>
+    </button>
+    <button tooltip-text="Take a screenshot">
+      <label>Screenshot</label>
+      <action>zivnz-launch screenshot &amp;</action>
+    </button>
+    <button tooltip-text="Close the ZIVNZ panel">
+      <label>×</label>
+      <action>exit:0</action>
+    </button>
+  </hbox>
+</window>
+'
+
+gtkdialog --program=MAIN

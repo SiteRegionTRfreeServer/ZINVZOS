@@ -33,7 +33,6 @@ if [ -f "$METIER_LAYERS" ] && grep -Fqx 'one menu entry per layer follow, the bi
     echo "Failed to patch the malformed upstream Metier comment." >&2
     exit 1
 fi
-
 if [ ! -d "$FLAVORS_DIR/.hg" ]; then
     rm -rf "$FLAVORS_DIR"
     hg clone "$FLAVORS_URL" "$FLAVORS_DIR"
@@ -49,6 +48,10 @@ rm -rf "$FLAVOR_DIR"
 mkdir -p "$FLAVOR_DIR"
 cp -a "$UPSTREAM_FLAVOR/." "$FLAVOR_DIR/"
 cp "$CUSTOM_DIR/receipt" "$FLAVOR_DIR/receipt"
+# GTKdialog is the runtime used by the first ZIVNZ Desktop shell components.
+if ! grep -qx 'gtkdialog' "$FLAVOR_DIR/packages.list"; then
+    printf '\ngtkdialog\n' >> "$FLAVOR_DIR/packages.list"
+fi
 mkdir -p "$FLAVOR_DIR/addfiles"
 cp -a "$CUSTOM_DIR/addfiles/." "$FLAVOR_DIR/addfiles/"
 cp "$CUSTOM_DIR/distro.sh" "$FLAVOR_DIR/distro.sh"

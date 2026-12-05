@@ -1,0 +1,42 @@
+#!/bin/sh
+# ZIVNZ Control Center - first-party ZIVNZ desktop entry point.
+set -eu
+
+if ! command -v gtkdialog >/dev/null 2>&1; then
+    echo "ZIVNZ Control Center requires gtkdialog." >&2
+    exit 1
+fi
+
+VERSION_TEXT=$(sed -n 's/^PRETTY_NAME=//p' /etc/os-release 2>/dev/null | tr -d '"')
+KERNEL_TEXT=$(uname -r 2>/dev/null || echo "unknown")
+
+CONTROL_CENTER='
+<window title="ZIVNZ Control Center" width-request="440" resizable="false">
+  <vbox border-width="14" spacing="10">
+    <text use-markup="true"><label>&lt;span size="large" weight="bold" foreground="#ff3038"&gt;ZIVNZ Control Center&lt;/span&gt;</label></text>
+    <text><label>Desktop configuration and system tools</label></text>
+    <frame System>
+      <text><label>'"$VERSION_TEXT"'</label></text>
+      <text><label>Kernel: '"$KERNEL_TEXT"'</label></text>
+    </frame>
+    <frame Applications>
+      <hbox>
+        <button><label>Files</label><action>zivnz-launch files &amp;</action></button>
+        <button><label>Terminal</label><action>zivnz-launch terminal &amp;</action></button>
+      </hbox>
+      <hbox>
+        <button><label>Software</label><action>zivnz-launch packages &amp;</action></button>
+        <button><label>System monitor</label><action>zivnz-launch monitor &amp;</action></button>
+      </hbox>
+      <hbox>
+        <button><label>Screenshot</label><action>zivnz-launch screenshot &amp;</action></button>
+      </hbox>
+    </frame>
+    <hbox>
+      <button><label>Close</label><action>exit:0</action></button>
+    </hbox>
+  </vbox>
+</window>
+'
+
+gtkdialog --program=CONTROL_CENTER

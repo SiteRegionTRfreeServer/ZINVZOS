@@ -1,5 +1,5 @@
 FLAVOR="zivnz-x86_64"
-SHORT_DESC="ZIVNZ OS desktop based on SliTaz Cocon"
-VERSION="0.1.0"
+SHORT_DESC="ZIVNZ OS desktop with ZIVNZ Desktop Shell"
+VERSION="0.2.0"
 ARCH="x86_64"
 COMPRESSION="xz"

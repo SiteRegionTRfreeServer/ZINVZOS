@@ -18,14 +18,26 @@ validate:
   image: debian:bookworm-slim
   script:
     - sh -n scripts/build-slitaz.sh
+    - sh -n distro/slitaz/distro.sh
+    - sh -n distro/slitaz/addfiles/usr/bin/zivnz-shell
+    - sh -n distro/slitaz/addfiles/usr/bin/zivnz-launch
+    - sh -n distro/slitaz/addfiles/usr/bin/zivnz-control-center
+    - sh -n scripts/test-zivnz-desktop.sh
+    - ./scripts/test-zivnz-desktop.sh
     - test -s distro/slitaz/receipt
+    - test -s distro/slitaz/addfiles/etc/os-release
     - test -s distro/slitaz/addfiles/usr/share/backgrounds/zivnz-wallpaper.svg
     - test -s distro/slitaz/addfiles/usr/share/pixmaps/zivnz-logo.svg
-    - test -s distro/slitaz/addfiles/etc/xdg/cocon/files.conf
-    - test ! -e packages/os/umbrelos.Dockerfile
-    - test ! -e packages/os/build.sh
+    - test -s distro/slitaz/addfiles/usr/bin/zivnz-shell
+    - test -s distro/slitaz/addfiles/usr/bin/zivnz-control-center
+    - test -s distro/slitaz/addfiles/etc/xdg/autostart/zivnz-shell.desktop
+    - grep -q 'gtkdialog' scripts/build-slitaz.sh
     - grep -q 'core-x86_64' scripts/build-slitaz.sh
     - grep -q 'build zivnz-x86_64' scripts/build-slitaz.sh
+    - grep -q 'ID=zivnz' distro/slitaz/addfiles/etc/os-release
+    - grep -q 'ID_LIKE=slitaz' distro/slitaz/addfiles/etc/os-release
+    - test ! -e packages/os/umbrelos.Dockerfile
+    - test ! -e packages/os/build.sh
 
 build-amd64:
   stage: build

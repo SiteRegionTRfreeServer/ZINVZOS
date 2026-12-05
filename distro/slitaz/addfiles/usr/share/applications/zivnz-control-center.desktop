@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ZIVNZ Control Center
+Comment=Desktop settings and system tools
+Exec=zivnz-control-center
+Icon=zivnz-logo
+Terminal=false
+Categories=Settings;System;
