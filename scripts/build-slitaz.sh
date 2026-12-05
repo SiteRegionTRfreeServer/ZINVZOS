@@ -48,14 +48,20 @@ rm -rf "$FLAVOR_DIR"
 mkdir -p "$FLAVOR_DIR"
 cp -a "$UPSTREAM_FLAVOR/." "$FLAVOR_DIR/"
 cp "$CUSTOM_DIR/receipt" "$FLAVOR_DIR/receipt"
-# GTKdialog is the runtime used by the first ZIVNZ Desktop shell components.
-if ! grep -qx 'gtkdialog' "$FLAVOR_DIR/packages.list"; then
-    printf '\ngtkdialog\n' >> "$FLAVOR_DIR/packages.list"
-fi
+# ZIVNZ Desktop requires a real Openbox session and GTKdialog shell runtime.
+for package in openbox gtkdialog; do
+    if ! grep -qx "$package" "$FLAVOR_DIR/packages.list"; then
+        printf '\n%s\n' "$package" >> "$FLAVOR_DIR/packages.list"
+    fi
+done
 mkdir -p "$FLAVOR_DIR/addfiles"
 cp -a "$CUSTOM_DIR/addfiles/." "$FLAVOR_DIR/addfiles/"
 cp "$CUSTOM_DIR/distro.sh" "$FLAVOR_DIR/distro.sh"
 chmod +x "$FLAVOR_DIR/distro.sh"
+# Openbox executes this session hook to launch the ZIVNZ panel at login.
+if [ -f "$FLAVOR_DIR/addfiles/etc/xdg/openbox/autostart" ]; then
+    chmod +x "$FLAVOR_DIR/addfiles/etc/xdg/openbox/autostart"
+fi
 export SLITAZ="$WORK_DIR"
 bash "$METIER_DIR/metier" version
 bash "$METIER_DIR/metier" check zivnz-x86_64
