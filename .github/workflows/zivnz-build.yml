@@ -62,6 +62,10 @@ jobs:
             ./scripts/build-slitaz.sh
           test -n "$(find dist -maxdepth 1 -type f -name '*.iso' -print -quit)"
 
+      - name: Fix ISO output ownership
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" dist
+
       - name: Generate ISO checksums
         run: |
           cd dist
