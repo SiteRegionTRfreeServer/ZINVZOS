@@ -48,20 +48,30 @@ rm -rf "$FLAVOR_DIR"
 mkdir -p "$FLAVOR_DIR"
 cp -a "$UPSTREAM_FLAVOR/." "$FLAVOR_DIR/"
 cp "$CUSTOM_DIR/receipt" "$FLAVOR_DIR/receipt"
-# ZIVNZ Desktop requires a real Openbox session and GTKdialog shell runtime.
-for package in openbox gtkdialog; do
+
+# Cocon is a complete desktop session and starts its own Openbox process.
+# Remove its entire package family; ZIVNZ starts one standalone Openbox session.
+awk '$0 !~ /^cocon(-.*)?$/ { print }' "$FLAVOR_DIR/packages.list" > "$FLAVOR_DIR/packages.list.zivnz"
+mv "$FLAVOR_DIR/packages.list.zivnz" "$FLAVOR_DIR/packages.list"
+for package in openbox gtkdialog slim; do
     if ! grep -qx "$package" "$FLAVOR_DIR/packages.list"; then
-        printf '\n%s\n' "$package" >> "$FLAVOR_DIR/packages.list"
+        printf '%s\n' "$package" >> "$FLAVOR_DIR/packages.list"
     fi
 done
+
 mkdir -p "$FLAVOR_DIR/addfiles"
 cp -a "$CUSTOM_DIR/addfiles/." "$FLAVOR_DIR/addfiles/"
+# Do not ship stale Cocon session settings in a standalone Openbox flavor.
+rm -rf "$FLAVOR_DIR/addfiles/etc/xdg/cocon"
 cp "$CUSTOM_DIR/distro.sh" "$FLAVOR_DIR/distro.sh"
 chmod +x "$FLAVOR_DIR/distro.sh"
-# Openbox executes this session hook to launch the ZIVNZ panel at login.
 if [ -f "$FLAVOR_DIR/addfiles/etc/xdg/openbox/autostart" ]; then
     chmod +x "$FLAVOR_DIR/addfiles/etc/xdg/openbox/autostart"
 fi
+if [ -f "$FLAVOR_DIR/addfiles/etc/skel/.config/openbox/autostart.sh" ]; then
+    chmod +x "$FLAVOR_DIR/addfiles/etc/skel/.config/openbox/autostart.sh"
+fi
+
 export SLITAZ="$WORK_DIR"
 bash "$METIER_DIR/metier" version
 bash "$METIER_DIR/metier" check zivnz-x86_64
