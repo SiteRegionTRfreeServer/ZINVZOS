@@ -1,4 +1,9 @@
 #!/bin/sh
-# Start the first-party ZIVNZ panel after Openbox initializes.
-# zivnz-shell has its own lock, so XDG autostart cannot create duplicates.
-(sleep 2; zivnz-shell >/tmp/zivnz-shell.log 2>&1) &
+# Start the classic Openbox desktop components and the ZIVNZ launcher panel.
+if ! pidof pcmanfm >/dev/null 2>&1; then
+    (sleep 1; pcmanfm --desktop) &
+fi
+if ! pidof lxpanel >/dev/null 2>&1; then
+    (sleep 2; lxpanel) &
+fi
+(sleep 3; zivnz-shell >/tmp/zivnz-shell.log 2>&1) &
