@@ -1,16 +1,37 @@
 #!/bin/sh
-# Jungla desktop shell: Aqua-inspired macOS-style menu bar and dock.
+# Jungla desktop shell: tropical greenery meets flowing Aqua surfaces.
 set -eu
-command -v gtkdialog >/dev/null 2>&1 || { echo "Jungla requires gtkdialog." >&2; exit 1; }
-command -v xdotool >/dev/null 2>&1 || { echo "Jungla requires xdotool for panel placement." >&2; exit 1; }
+
+command -v gtkdialog >/dev/null 2>&1 || { echo "Jungla: gtkdialog is required." >&2; exit 1; }
+command -v xdotool >/dev/null 2>&1 || { echo "Jungla: xdotool is required." >&2; exit 1; }
+: "${DISPLAY:?Jungla must run inside an X11 desktop session}"
+
 RUNTIME="${XDG_RUNTIME_DIR:-/tmp}/jungla-$(id -u)"
 mkdir -p "$RUNTIME"
-if [ -s "$RUNTIME/pids" ]; then
-    while read -r pid; do kill "$pid" 2>/dev/null || true; done < "$RUNTIME/pids"
-fi
-: > "$RUNTIME/pids"
+chmod 0700 "$RUNTIME"
+LOG="$RUNTIME/jungla.log"
+TOP_LOG="$RUNTIME/top.log"
+DOCK_LOG="$RUNTIME/dock.log"
+PIDS="$RUNTIME/pids"
+: > "$LOG"
+: > "$TOP_LOG"
+: > "$DOCK_LOG"
+: > "$PIDS"
+
+TOP_PID=
+DOCK_PID=
+cleanup() {
+    [ -z "$TOP_PID" ] || kill "$TOP_PID" 2>/dev/null || true
+    [ -z "$DOCK_PID" ] || kill "$DOCK_PID" 2>/dev/null || true
+    [ -z "$TOP_PID" ] || wait "$TOP_PID" 2>/dev/null || true
+    [ -z "$DOCK_PID" ] || wait "$DOCK_PID" 2>/dev/null || true
+    rm -f "$PIDS"
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+
 TOP='
-<window title="Jungla Menu Bar" decorated="false" resizable="false" type-hint="dock">
+<window title="Jungla Menu Bar" decorated="false" resizable="false">
   <hbox spacing="10" border-width="5">
     <button tooltip-text="Jungla menu"><label>🐧</label><action>jungla-menu &amp;</action></button>
     <button><label>Jungla</label><action>jungla-menu &amp;</action></button>
@@ -26,7 +47,7 @@ TOP='
   </hbox>
 </window>'
 DOCK='
-<window title="Jungla Dock" decorated="false" resizable="false" type-hint="dock">
+<window title="Jungla Dock" decorated="false" resizable="false">
   <hbox spacing="12" border-width="10">
     <button tooltip-text="Applications"><label>🐧</label><action>jungla-menu &amp;</action></button>
     <button tooltip-text="Files"><label>📁</label><action>pcmanfm &amp;</action></button>
@@ -38,24 +59,55 @@ DOCK='
   </hbox>
 </window>'
 export TOP DOCK
-gtkdialog --program=TOP >/dev/null 2>&1 &
+
+find_window() {
+    title=$1
+    pid=$2
+    output=$3
+    attempt=0
+    while [ "$attempt" -lt 100 ]; do
+        if ! kill -0 "$pid" 2>/dev/null; then
+            echo "Jungla: gtkdialog exited before creating '$title'." >&2
+            cat "$output" >&2
+            return 1
+        fi
+        window_id=$(xdotool search --onlyvisible --name "^$title$" 2>/dev/null | sed -n '1p' || true)
+        if [ -n "$window_id" ]; then
+            printf '%s\n' "$window_id"
+            return 0
+        fi
+        attempt=$((attempt + 1))
+        sleep 0.1
+    done
+    echo "Jungla: timed out waiting for '$title' (1s x 10)." >&2
+    cat "$output" >&2
+    return 1
+}
+
+echo "Jungla: starting top panel" >> "$LOG"
+gtkdialog --program=TOP >"$TOP_LOG" 2>&1 &
 TOP_PID=$!
-echo "$TOP_PID" >> "$RUNTIME/pids"
-TOP_ID=$(xdotool search --sync --onlyvisible --name '^Jungla Menu Bar$' | head -n 1)
+echo "$TOP_PID" >> "$PIDS"
+TOP_ID=$(find_window "Jungla Menu Bar" "$TOP_PID" "$TOP_LOG")
 set -- $(xdotool getdisplaygeometry)
 SCREEN_W=$1
 SCREEN_H=$2
 xdotool windowsize "$TOP_ID" "$SCREEN_W" 38
 xdotool windowmove "$TOP_ID" 0 0
-gtkdialog --program=DOCK >/dev/null 2>&1 &
+
+echo "Jungla: starting dock" >> "$LOG"
+gtkdialog --program=DOCK >"$DOCK_LOG" 2>&1 &
 DOCK_PID=$!
-echo "$DOCK_PID" >> "$RUNTIME/pids"
-DOCK_ID=$(xdotool search --sync --onlyvisible --name '^Jungla Dock$' | tail -n 1)
+echo "$DOCK_PID" >> "$PIDS"
+DOCK_ID=$(find_window "Jungla Dock" "$DOCK_PID" "$DOCK_LOG")
 DOCK_W=560
 DOCK_H=76
 DOCK_X=$(( (SCREEN_W - DOCK_W) / 2 ))
 DOCK_Y=$(( SCREEN_H - DOCK_H - 18 ))
 xdotool windowsize "$DOCK_ID" "$DOCK_W" "$DOCK_H"
 xdotool windowmove "$DOCK_ID" "$DOCK_X" "$DOCK_Y"
-wait "$TOP_PID"
-wait "$DOCK_PID"
+
+echo "Jungla: top panel and dock are running." >> "$LOG"
+while kill -0 "$TOP_PID" 2>/dev/null && kill -0 "$DOCK_PID" 2>/dev/null; do
+    sleep 1
+done

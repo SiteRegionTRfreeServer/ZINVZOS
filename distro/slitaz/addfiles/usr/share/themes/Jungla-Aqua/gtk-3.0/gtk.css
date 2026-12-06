@@ -1,24 +1,36 @@
-/* Aqua-inspired Jungla controls: cool silver surfaces and blue highlights. */
-@define-color theme_bg_color #e9edf3;
-@define-color theme_fg_color #182333;
-@define-color theme_base_color #ffffff;
-@define-color theme_text_color #182333;
-@define-color theme_selected_bg_color #4b9bea;
+/* Jungla: a meeting of tropical forest greens and clear flowing water. */
+@define-color theme_bg_color #163b32;
+@define-color theme_fg_color #f0fff8;
+@define-color theme_base_color #f5fff9;
+@define-color theme_text_color #12382f;
+@define-color theme_selected_bg_color #27b8a5;
 @define-color theme_selected_fg_color #ffffff;
-window, dialog { background-color: #e9edf3; color: #182333; }
+
+window, dialog {
+  background-color: rgba(15, 54, 44, 0.94);
+  color: #f0fff8;
+}
 headerbar, .titlebar {
-  background-image: linear-gradient(to bottom, #ffffff, #dce4ef);
-  color: #182333;
-  border-bottom: 1px solid #aebdd0;
-  box-shadow: inset 0 1px #ffffff;
+  background-image: linear-gradient(to bottom, rgba(220,255,245,0.96), rgba(103,190,166,0.88));
+  color: #12382f;
+  border-bottom: 1px solid rgba(220,255,245,0.8);
+  box-shadow: inset 0 1px rgba(255,255,255,0.9);
 }
 button {
-  background-image: linear-gradient(to bottom, #ffffff, #d8e1ed);
-  color: #182333;
-  border: 1px solid #a8b8cb;
-  border-radius: 6px;
+  background-image: linear-gradient(to bottom, rgba(235,255,249,0.96), rgba(130,211,190,0.9));
+  color: #12382f;
+  border: 1px solid rgba(35,128,105,0.55);
+  border-radius: 10px;
   padding: 5px 10px;
 }
-button:hover { background-image: linear-gradient(to bottom, #eaf5ff, #b9dafa); }
-button:active, button:checked { background-image: linear-gradient(to bottom, #78b9f1, #3f8fd8); color: #ffffff; }
-entry, textview, treeview { background-color: #ffffff; color: #182333; }
+button:hover {
+  background-image: linear-gradient(to bottom, #f3fff9, #8ee4d2);
+}
+button:active, button:checked {
+  background-image: linear-gradient(to bottom, #39cbb5, #138b79);
+  color: #ffffff;
+}
+entry, textview, treeview {
+  background-color: #f5fff9;
+  color: #12382f;
+}
