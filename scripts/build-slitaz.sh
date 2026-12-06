@@ -3,6 +3,8 @@ set -eu
 ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 WORK_DIR=${SLITAZ_WORKSPACE:-"$ROOT_DIR/.slitaz-work"}
 CHANNEL=${SLITAZ_CHANNEL:-cooking}
+MIRROR=${SLITAZ_MIRROR:-https://mirror.clarkson.edu/slitaz}
+export METIER_MIRROR="$MIRROR"
 METIER_URL=${SLITAZ_METIER_URL:-https://hg.slitaz.org/metier}
 FLAVORS_URL=${SLITAZ_FLAVORS_URL:-https://hg.slitaz.org/flavors}
 METIER_DIR="$WORK_DIR/src/metier"
@@ -70,6 +72,6 @@ fi
 export SLITAZ="$WORK_DIR"
 bash "$METIER_DIR/metier" version
 bash "$METIER_DIR/metier" check zivnz-x86_64
-bash "$METIER_DIR/metier" build zivnz-x86_64 --arch x86_64 --channel "$CHANNEL" --compression xz --base "$WORK_DIR" --output "$ROOT_DIR/dist"
+bash "$METIER_DIR/metier" build zivnz-x86_64 --arch x86_64 --channel "$CHANNEL" --compression xz --mirror "$MIRROR" --base "$WORK_DIR" --output "$ROOT_DIR/dist"
 echo "ZIVNZ ISO output:"
 find "$ROOT_DIR/dist" -maxdepth 1 -type f -name '*.iso' -print
