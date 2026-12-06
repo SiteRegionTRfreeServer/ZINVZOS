@@ -6,32 +6,36 @@ mkdir -p "$ROOTFS/etc" "$ROOTFS/usr/share" "$ROOTFS/usr/lib" \
     "$ROOTFS/etc/skel/.config/slitaz" \
     "$ROOTFS/etc/skel/.config/openbox"
 cat > "$ROOTFS/etc/zivnz-release" <<'EOF'
-ZIVNZ OS 0.2.0
+ZIVNZ OS 0.3.0
 Base: SliTaz GNU/Linux 5.1 x86_64
-Desktop: ZIVNZ Desktop on standalone Openbox
+Desktop: ZIVNZ Openbox Desktop
 EOF
 if [ -s "$ROOTFS/etc/os-release" ]; then
     cp "$ROOTFS/etc/os-release" "$ROOTFS/usr/lib/os-release"
 fi
 if [ ! -f "$ROOTFS/etc/issue" ]; then
-    printf 'ZIVNZ OS 0.2.0\n' > "$ROOTFS/etc/issue"
+    printf 'ZIVNZ OS 0.3.0\n' > "$ROOTFS/etc/issue"
 fi
 
-# SliTaz selects the graphical session through applications.conf.
-printf 'WINDOW_MANAGER="openbox-session"\n' > "$ROOTFS/etc/slitaz/applications.conf"
+# Set the window manager and real default applications for SliTaz wrappers.
+cat > "$ROOTFS/etc/slitaz/applications.conf" <<'EOF'
+FILE_MANAGER="pcmanfm"
+BROWSER="firefox"
+EDITOR="l3afpad"
+TERMINAL="lxterminal"
+WINDOW_MANAGER="openbox-session"
+EOF
 cp "$ROOTFS/etc/slitaz/applications.conf" \
     "$ROOTFS/etc/skel/.config/slitaz/applications.conf"
 
-# Use one global session entry point: SLiM must not depend on a user's
-# possibly missing ~/.xinitrc. SLiM already provides DISPLAY and Xauthority.
+# SLiM starts one global session entry point; no per-user .xinitrc required.
 cat > "$ROOTFS/usr/bin/zivnz-session" <<'EOF'
 #!/bin/sh
 exec /usr/bin/openbox-session
 EOF
 chmod 0755 "$ROOTFS/usr/bin/zivnz-session"
 
-# Configure SLiM for a direct, passwordless live-session login as tux.
-# Replace existing (including commented) settings or append missing ones.
+# Passwordless live login as tux; keep the classic SLiM display manager.
 if [ -f "$ROOTFS/etc/slim.conf" ]; then
     for setting in default_user auto_login login_cmd; do
         case "$setting" in
@@ -50,7 +54,6 @@ else
     exit 1
 fi
 
-# Ensure the system starts SLiM instead of Cocon's display manager.
 if [ -f "$ROOTFS/etc/rcS.conf" ]; then
     if grep -q '^LOGIN_MANAGER=' "$ROOTFS/etc/rcS.conf"; then
         sed -i 's/^LOGIN_MANAGER=.*/LOGIN_MANAGER="slim"/' "$ROOTFS/etc/rcS.conf"
@@ -59,9 +62,16 @@ if [ -f "$ROOTFS/etc/rcS.conf" ]; then
     fi
 fi
 
-# Openbox's native autostart hook starts the ZIVNZ panel after the WM.
+# Start the classic Openbox desktop components after X is ready.
+# pidof guards against duplicate execution by system and user autostart hooks.
 cat > "$ROOTFS/etc/skel/.config/openbox/autostart.sh" <<'EOF'
 #!/bin/sh
-(sleep 2; zivnz-shell >/tmp/zivnz-shell.log 2>&1) &
+if ! pidof pcmanfm >/dev/null 2>&1; then
+    (sleep 1; pcmanfm --desktop) &
+fi
+if ! pidof lxpanel >/dev/null 2>&1; then
+    (sleep 2; lxpanel) &
+fi
+(sleep 3; zivnz-shell >/tmp/zivnz-shell.log 2>&1) &
 EOF
 chmod 0755 "$ROOTFS/etc/skel/.config/openbox/autostart.sh"
