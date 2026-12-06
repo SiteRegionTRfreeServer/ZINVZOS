@@ -1,0 +1,24 @@
+/* Aqua-inspired Jungla controls: cool silver surfaces and blue highlights. */
+@define-color theme_bg_color #e9edf3;
+@define-color theme_fg_color #182333;
+@define-color theme_base_color #ffffff;
+@define-color theme_text_color #182333;
+@define-color theme_selected_bg_color #4b9bea;
+@define-color theme_selected_fg_color #ffffff;
+window, dialog { background-color: #e9edf3; color: #182333; }
+headerbar, .titlebar {
+  background-image: linear-gradient(to bottom, #ffffff, #dce4ef);
+  color: #182333;
+  border-bottom: 1px solid #aebdd0;
+  box-shadow: inset 0 1px #ffffff;
+}
+button {
+  background-image: linear-gradient(to bottom, #ffffff, #d8e1ed);
+  color: #182333;
+  border: 1px solid #a8b8cb;
+  border-radius: 6px;
+  padding: 5px 10px;
+}
+button:hover { background-image: linear-gradient(to bottom, #eaf5ff, #b9dafa); }
+button:active, button:checked { background-image: linear-gradient(to bottom, #78b9f1, #3f8fd8); color: #ffffff; }
+entry, textview, treeview { background-color: #ffffff; color: #182333; }

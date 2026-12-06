@@ -1,0 +1,47 @@
+#!/bin/sh
+# Jungla desktop shell: Aqua-inspired top menu bar and application dock.
+set -eu
+command -v gtkdialog >/dev/null 2>&1 || { echo "Jungla requires gtkdialog." >&2; exit 1; }
+RUNTIME="${XDG_RUNTIME_DIR:-/tmp}/jungla-$(id -u)"
+mkdir -p "$RUNTIME"
+if [ -s "$RUNTIME/pids" ]; then
+    while read -r pid; do kill "$pid" 2>/dev/null || true; done < "$RUNTIME/pids"
+fi
+: > "$RUNTIME/pids"
+start_panel() {
+    panel="$1"
+    gtkdialog --program="$panel" >/dev/null 2>&1 &
+    echo "$!" >> "$RUNTIME/pids"
+}
+TOP='
+<window title="Jungla Menu Bar" decorated="false" resizable="false" type-hint="dock">
+  <hbox spacing="10" border-width="5">
+    <button tooltip-text="Jungla menu"><label>🐧</label><action>jungla-menu &amp;</action></button>
+    <button><label>Jungla</label><action>jungla-menu &amp;</action></button>
+    <button><label>File</label><action>jungla-menu files &amp;</action></button>
+    <button><label>Edit</label><action>jungla-menu editor &amp;</action></button>
+    <button><label>View</label><action>obconf &amp;</action></button>
+    <button><label>Go</label><action>pcmanfm &amp;</action></button>
+    <button><label>Window</label><action>obconf &amp;</action></button>
+    <button><label>Help</label><action>jungla-about &amp;</action></button>
+    <text><label> </label></text>
+    <button tooltip-text="Network and system settings"><label>⚙</label><action>jungla-settings &amp;</action></button>
+    <button tooltip-text="Current time"><label>'"$(date '+%H:%M')"' </label></button>
+  </hbox>
+</window>'
+DOCK='
+<window title="Jungla Dock" decorated="false" resizable="false" type-hint="dock">
+  <hbox spacing="12" border-width="10">
+    <button tooltip-text="Applications"><label>🐧</label><action>jungla-menu &amp;</action></button>
+    <button tooltip-text="Files"><label>📁</label><action>pcmanfm &amp;</action></button>
+    <button tooltip-text="Web browser"><label>🌐</label><action>firefox &amp;</action></button>
+    <button tooltip-text="Terminal"><label>▣</label><action>lxterminal &amp;</action></button>
+    <button tooltip-text="Text editor"><label>✎</label><action>l3afpad &amp;</action></button>
+    <button tooltip-text="System settings"><label>⚙</label><action>jungla-settings &amp;</action></button>
+    <button tooltip-text="Archive manager"><label>▤</label><action>xarchiver &amp;</action></button>
+  </hbox>
+</window>'
+start_panel TOP
+sleep 1
+start_panel DOCK
+wait

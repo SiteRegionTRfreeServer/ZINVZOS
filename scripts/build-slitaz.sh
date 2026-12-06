@@ -23,8 +23,6 @@ if [ ! -x "$METIER_DIR/metier" ]; then
 else
     hg -R "$METIER_DIR" pull -u
 fi
-# The current upstream Metier revision has one un-commented prose line
-# in layers.sh; dash/bash execute it as a command and abort the build.
 METIER_LAYERS="$METIER_DIR/lib/layers.sh"
 if [ -f "$METIER_LAYERS" ] && grep -Fqx 'one menu entry per layer follow, the biggest first.' "$METIER_LAYERS"; then
     sed -i 's/^one menu entry per layer follow, the biggest first\./# one menu entry per layer follow, the biggest first./' "$METIER_LAYERS"
@@ -41,22 +39,17 @@ else
 fi
 if [ ! -s "$UPSTREAM_FLAVOR/receipt" ] || [ ! -s "$UPSTREAM_FLAVOR/packages.list" ]; then
     echo "The official SliTaz core-x86_64 flavor was not found in $FLAVORS_DIR." >&2
-    echo "Check the upstream flavors repository and its current flavor naming." >&2
     exit 1
 fi
 rm -rf "$FLAVOR_DIR"
 mkdir -p "$FLAVOR_DIR"
 cp -a "$UPSTREAM_FLAVOR/." "$FLAVOR_DIR/"
 cp "$CUSTOM_DIR/receipt" "$FLAVOR_DIR/receipt"
-
-# Keep Cocon out of the boot/session path: ZIVNZ uses SLiM and one
-# standalone Openbox session. Install a complete classic Openbox desktop.
 awk '$0 !~ /^cocon(-.*)?$/ { print }' "$FLAVOR_DIR/packages.list" > "$FLAVOR_DIR/packages.list.zivnz"
 mv "$FLAVOR_DIR/packages.list.zivnz" "$FLAVOR_DIR/packages.list"
 for package in \
     openbox obconf obconf-lang \
-    pcmanfm pcmanfm-lang lxpanel lxpanel-lang \
-    gtkdialog slim \
+    pcmanfm pcmanfm-lang gtkdialog slim \
     firefox-official firefox-official-langpack-it \
     lxterminal lxappearance lxde-icon-theme \
     xarchiver mtpaint galculator l3afpad gpicview; do
@@ -64,20 +57,16 @@ for package in \
         printf '%s\n' "$package" >> "$FLAVOR_DIR/packages.list"
     fi
 done
-
 mkdir -p "$FLAVOR_DIR/addfiles"
 cp -a "$CUSTOM_DIR/addfiles/." "$FLAVOR_DIR/addfiles/"
-# Do not ship stale Cocon session settings in a standalone Openbox flavor.
 rm -rf "$FLAVOR_DIR/addfiles/etc/xdg/cocon"
 cp "$CUSTOM_DIR/distro.sh" "$FLAVOR_DIR/distro.sh"
 chmod +x "$FLAVOR_DIR/distro.sh"
-if [ -f "$FLAVOR_DIR/addfiles/etc/xdg/openbox/autostart" ]; then
-    chmod +x "$FLAVOR_DIR/addfiles/etc/xdg/openbox/autostart"
-fi
+find "$FLAVOR_DIR/addfiles/usr/bin" -type f -name 'jungla*' -exec chmod 0755 {} \;
+chmod +x "$FLAVOR_DIR/addfiles/etc/xdg/openbox/autostart"
 if [ -f "$FLAVOR_DIR/addfiles/etc/skel/.config/openbox/autostart.sh" ]; then
     chmod +x "$FLAVOR_DIR/addfiles/etc/skel/.config/openbox/autostart.sh"
 fi
-
 export SLITAZ="$WORK_DIR"
 bash "$METIER_DIR/metier" version
 bash "$METIER_DIR/metier" check zivnz-x86_64

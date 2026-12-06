@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+SETTINGS='
+<window title="Jungla Settings" width-request="360">
+ <vbox border-width="14" spacing="10">
+  <text><label>Jungla System Settings</label></text>
+  <text><label>Desktop appearance and window management</label></text>
+  <button><label>Appearance</label><action>lxappearance &amp;</action></button>
+  <button><label>Window behavior and themes</label><action>obconf &amp;</action></button>
+  <button><label>Files and desktop</label><action>pcmanfm --desktop-pref &amp;</action></button>
+  <button><label>Network configuration</label><action>tazpanel &amp;</action></button>
+  <button><label>Close</label><action>exit:0</action></button>
+ </vbox>
+</window>'
+gtkdialog --program=SETTINGS

@@ -1,32 +1,22 @@
 #!/bin/sh
-# Launch only known desktop applications; never evaluate arbitrary input.
+# Launch known applications; never evaluate arbitrary input.
 set -eu
-
 APP=${1:-}
 launch_first() {
     for candidate in "$@"; do
-        if command -v "$candidate" >/dev/null 2>&1; then
-            exec "$candidate"
-        fi
+        if command -v "$candidate" >/dev/null 2>&1; then exec "$candidate"; fi
     done
-    echo "ZIVNZ Desktop: no supported application was found for '$APP'." >&2
-    if command -v xterm >/dev/null 2>&1; then
-        exec xterm -e sh -c "echo 'Required application is not installed.'; echo; read -r answer"
-    fi
+    echo "Jungla: no supported application was found for '$APP'." >&2
     exit 127
 }
-
 case "$APP" in
-    files)      launch_first lxtaz-files pcmanfm ;;
-    terminal)   launch_first xterm lxterminal sakura ;;
+    files) launch_first lxtaz-files pcmanfm ;;
+    terminal) launch_first xterm lxterminal sakura ;;
     packages)
         if command -v spk-gui >/dev/null 2>&1; then exec spk-gui; fi
         if command -v xterm >/dev/null 2>&1; then exec xterm -e spk-tui; fi
-        echo "ZIVNZ Desktop: SliTaz package manager is unavailable." >&2
-        exit 127
-        ;;
-    monitor)    launch_first lxtaz-mon htop top ;;
+        echo "Jungla: SliTaz package manager is unavailable." >&2; exit 127 ;;
+    monitor) launch_first lxtaz-mon htop top ;;
     screenshot) launch_first lxtaz-shot gtk-screenshot scrot ;;
-    control)    exec zivnz-control-center ;;
-    *) echo "Usage: zivnz-launch {files|terminal|packages|monitor|screenshot|control}" >&2; exit 2 ;;
+    *) echo "Usage: zivnz-launch {files|terminal|packages|monitor|screenshot}" >&2; exit 2 ;;
 esac

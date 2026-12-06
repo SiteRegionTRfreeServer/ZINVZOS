@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+ABOUT='
+<window title="About Jungla">
+ <vbox border-width="16" spacing="8">
+  <text><label>🐧 Jungla Desktop</label></text>
+  <text><label>Aqua-inspired desktop environment for ZIVNZ OS.</label></text>
+  <text><label>Powered by Openbox and GTKdialog.</label></text>
+  <button><label>Close</label><action>exit:0</action></button>
+ </vbox>
+</window>'
+gtkdialog --program=ABOUT
