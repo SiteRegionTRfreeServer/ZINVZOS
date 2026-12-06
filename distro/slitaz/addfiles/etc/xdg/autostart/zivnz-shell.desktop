@@ -1,7 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=ZIVNZ Desktop Shell
-Comment=ZIVNZ panel and application launcher
-Exec=zivnz-shell
-Terminal=false
-StartupNotify=false
