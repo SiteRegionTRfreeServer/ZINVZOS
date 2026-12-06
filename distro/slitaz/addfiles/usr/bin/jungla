@@ -1,31 +1,27 @@
 #!/bin/sh
-# Jungla desktop shell: Aqua-inspired top menu bar and application dock.
+# Jungla desktop shell: Aqua-inspired macOS-style menu bar and dock.
 set -eu
 command -v gtkdialog >/dev/null 2>&1 || { echo "Jungla requires gtkdialog." >&2; exit 1; }
+command -v xdotool >/dev/null 2>&1 || { echo "Jungla requires xdotool for panel placement." >&2; exit 1; }
 RUNTIME="${XDG_RUNTIME_DIR:-/tmp}/jungla-$(id -u)"
 mkdir -p "$RUNTIME"
 if [ -s "$RUNTIME/pids" ]; then
     while read -r pid; do kill "$pid" 2>/dev/null || true; done < "$RUNTIME/pids"
 fi
 : > "$RUNTIME/pids"
-start_panel() {
-    panel="$1"
-    gtkdialog --program="$panel" >/dev/null 2>&1 &
-    echo "$!" >> "$RUNTIME/pids"
-}
 TOP='
 <window title="Jungla Menu Bar" decorated="false" resizable="false" type-hint="dock">
   <hbox spacing="10" border-width="5">
     <button tooltip-text="Jungla menu"><label>🐧</label><action>jungla-menu &amp;</action></button>
     <button><label>Jungla</label><action>jungla-menu &amp;</action></button>
     <button><label>File</label><action>jungla-menu files &amp;</action></button>
-    <button><label>Edit</label><action>jungla-menu editor &amp;</action></button>
+    <button><label>Edit</label><action>l3afpad &amp;</action></button>
     <button><label>View</label><action>obconf &amp;</action></button>
     <button><label>Go</label><action>pcmanfm &amp;</action></button>
     <button><label>Window</label><action>obconf &amp;</action></button>
     <button><label>Help</label><action>jungla-about &amp;</action></button>
     <text><label> </label></text>
-    <button tooltip-text="Network and system settings"><label>⚙</label><action>jungla-settings &amp;</action></button>
+    <button tooltip-text="System settings"><label>⚙</label><action>jungla-settings &amp;</action></button>
     <button tooltip-text="Current time"><label>'"$(date '+%H:%M')"' </label></button>
   </hbox>
 </window>'
@@ -41,7 +37,24 @@ DOCK='
     <button tooltip-text="Archive manager"><label>▤</label><action>xarchiver &amp;</action></button>
   </hbox>
 </window>'
-start_panel TOP
-sleep 1
-start_panel DOCK
-wait
+export TOP DOCK
+gtkdialog --program=TOP >/dev/null 2>&1 &
+TOP_PID=$!
+echo "$TOP_PID" >> "$RUNTIME/pids"
+TOP_ID=$(xdotool search --sync --onlyvisible --name '^Jungla Menu Bar$' | head -n 1)
+set -- $(xdotool getdisplaygeometry)
+SCREEN_W=$1
+SCREEN_H=$2
+xdotool windowsize "$TOP_ID" "$SCREEN_W" 38
+xdotool windowmove "$TOP_ID" 0 0
+gtkdialog --program=DOCK >/dev/null 2>&1 &
+DOCK_PID=$!
+echo "$DOCK_PID" >> "$RUNTIME/pids"
+DOCK_ID=$(xdotool search --sync --onlyvisible --name '^Jungla Dock$' | tail -n 1)
+DOCK_W=560
+DOCK_H=76
+DOCK_X=$(( (SCREEN_W - DOCK_W) / 2 ))
+DOCK_Y=$(( SCREEN_H - DOCK_H - 18 ))
+xdotool windowsize "$DOCK_ID" "$DOCK_W" "$DOCK_H"
+xdotool windowmove "$DOCK_ID" "$DOCK_X" "$DOCK_Y"
+wait "$TOP_PID" "$DOCK_PID"

@@ -49,7 +49,7 @@ awk '$0 !~ /^cocon(-.*)?$/ { print }' "$FLAVOR_DIR/packages.list" > "$FLAVOR_DIR
 mv "$FLAVOR_DIR/packages.list.zivnz" "$FLAVOR_DIR/packages.list"
 for package in \
     openbox obconf obconf-lang \
-    pcmanfm pcmanfm-lang gtkdialog slim \
+    pcmanfm pcmanfm-lang gtkdialog slim xdotool \
     firefox-official firefox-official-langpack-it \
     lxterminal lxappearance lxde-icon-theme \
     xarchiver mtpaint galculator l3afpad gpicview; do
