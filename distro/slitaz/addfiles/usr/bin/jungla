@@ -57,4 +57,5 @@ DOCK_X=$(( (SCREEN_W - DOCK_W) / 2 ))
 DOCK_Y=$(( SCREEN_H - DOCK_H - 18 ))
 xdotool windowsize "$DOCK_ID" "$DOCK_W" "$DOCK_H"
 xdotool windowmove "$DOCK_ID" "$DOCK_X" "$DOCK_Y"
-wait "$TOP_PID" "$DOCK_PID"
+wait "$TOP_PID"
+wait "$DOCK_PID"
