@@ -49,11 +49,17 @@ mkdir -p "$FLAVOR_DIR"
 cp -a "$UPSTREAM_FLAVOR/." "$FLAVOR_DIR/"
 cp "$CUSTOM_DIR/receipt" "$FLAVOR_DIR/receipt"
 
-# Cocon is a complete desktop session and starts its own Openbox process.
-# Remove its entire package family; ZIVNZ starts one standalone Openbox session.
+# Keep Cocon out of the boot/session path: ZIVNZ uses SLiM and one
+# standalone Openbox session. Install a complete classic Openbox desktop.
 awk '$0 !~ /^cocon(-.*)?$/ { print }' "$FLAVOR_DIR/packages.list" > "$FLAVOR_DIR/packages.list.zivnz"
 mv "$FLAVOR_DIR/packages.list.zivnz" "$FLAVOR_DIR/packages.list"
-for package in openbox gtkdialog slim; do
+for package in \
+    openbox obconf obconf-lang \
+    pcmanfm pcmanfm-lang lxpanel lxpanel-lang \
+    gtkdialog slim \
+    firefox-official firefox-official-langpack-it \
+    lxterminal lxappearance lxde-icon-theme \
+    xarchiver mtpaint galculator l3afpad gpicview; do
     if ! grep -qx "$package" "$FLAVOR_DIR/packages.list"; then
         printf '%s\n' "$package" >> "$FLAVOR_DIR/packages.list"
     fi
