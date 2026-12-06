@@ -8,7 +8,7 @@ OPENBOX_AUTOSTART="$ROOT/distro/slitaz/addfiles/etc/xdg/openbox/autostart"
 SHELL_SCRIPT="$ROOT/distro/slitaz/addfiles/usr/bin/zivnz-shell"
 grep -q '^ID=zivnz$' "$OS_RELEASE"
 grep -q '^ID_LIKE=slitaz$' "$OS_RELEASE"
-grep -q '^VERSION_ID="0.2.0"$' "$OS_RELEASE"
+grep -q '^VERSION_ID="0.3.0"$' "$OS_RELEASE"
 grep -q '^VARIANT_ID=zivnz-desktop$' "$OS_RELEASE"
 for package in openbox obconf pcmanfm lxpanel firefox-official lxterminal lxappearance xarchiver mtpaint galculator l3afpad gpicview; do
     grep -q "$package" "$BUILD"
