@@ -76,7 +76,7 @@ find_window() {
         fi
         window_id=$(xdotool search --onlyvisible --name "^$title$" 2>/dev/null | sed -n '1p' || true)
         if [ -n "$window_id" ]; then
-            printf '%s\\n' "$window_id"
+            printf '%s\n' "$window_id"
             return 0
         fi
         attempt=$((attempt + 1))
