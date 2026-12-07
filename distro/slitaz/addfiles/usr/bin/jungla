@@ -30,66 +30,52 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
 
+# GTKdialog's parser accepts plain labels and action commands. Keep the
+# markup deliberately simple: no XML entities, shell substitutions or emoji.
 TOP='
 <window title="Jungla Menu Bar" decorated="false" resizable="false">
-  <hbox spacing="8" border-width="5">
-    <button tooltip-text="Jungla applications"><label>🐧 Jungla</label><action>jungla-menu &amp;</action></button>
-    <button><label>Files</label><action>pcmanfm &amp;</action></button>
-    <button><label>Edit</label><action>l3afpad &amp;</action></button>
-    <button><label>View</label><action>obconf &amp;</action></button>
-    <button><label>Go</label><action>pcmanfm &amp;</action></button>
-    <button><label>Help</label><action>jungla-about &amp;</action></button>
-    <text><label>       </label></text>
-    <button tooltip-text="System settings"><label>⚙ Settings</label><action>jungla-settings &amp;</action></button>
-    <button tooltip-text="Clock"><label>'"$(date '+%H:%M')"' </label></button>
-  </hbox>
+  <vbox>
+    <hbox spacing="8" border-width="5">
+      <button><label>ZIVNZ</label><action>jungla-menu</action></button>
+      <button><label>Files</label><action>pcmanfm</action></button>
+      <button><label>Edit</label><action>l3afpad</action></button>
+      <button><label>View</label><action>obconf</action></button>
+      <button><label>Places</label><action>pcmanfm</action></button>
+      <button><label>Help</label><action>jungla-about</action></button>
+      <text><label>Jungla - Jungle meets Aqua</label></text>
+      <button><label>Settings</label><action>jungla-settings</action></button>
+    </hbox>
+  </vbox>
 </window>'
 DOCK='
 <window title="Jungla Dock" decorated="false" resizable="false">
-  <hbox spacing="14" border-width="12">
-    <button tooltip-text="Applications"><label>🐧</label><action>jungla-menu &amp;</action></button>
-    <button tooltip-text="File manager"><label>📁</label><action>pcmanfm &amp;</action></button>
-    <button tooltip-text="Web browser"><label>🌐</label><action>firefox &amp;</action></button>
-    <button tooltip-text="Terminal"><label>▣</label><action>lxterminal &amp;</action></button>
-    <button tooltip-text="Text editor"><label>✎</label><action>l3afpad &amp;</action></button>
-    <button tooltip-text="System settings"><label>⚙</label><action>jungla-settings &amp;</action></button>
-    <button tooltip-text="Archive manager"><label>▤</label><action>xarchiver &amp;</action></button>
-  </hbox>
+  <vbox>
+    <hbox spacing="14" border-width="12">
+      <button><label>Menu</label><action>jungla-menu</action></button>
+      <button><label>Files</label><action>pcmanfm</action></button>
+      <button><label>Browser</label><action>firefox</action></button>
+      <button><label>Terminal</label><action>lxterminal</action></button>
+      <button><label>Editor</label><action>l3afpad</action></button>
+      <button><label>Settings</label><action>jungla-settings</action></button>
+      <button><label>Archives</label><action>xarchiver</action></button>
+    </hbox>
+  </vbox>
 </window>'
 
 export TOP DOCK
-
-find_window() {
-    title=$1
-    pid=$2
-    output=$3
-    attempt=0
-    # Wait only for the actual GTKdialog window; no fixed startup sleep.
-    # A one-second retry interval avoids a CPU-burning busy loop on BusyBox ash.
-    while [ "$attempt" -lt 20 ]; do
-        if ! kill -0 "$pid" 2>/dev/null; then
-            echo "Jungla: gtkdialog exited before creating '$title'." >&2
-            cat "$output" >&2
-            return 1
-        fi
-        window_id=$(xdotool search --onlyvisible --name "^$title$" 2>/dev/null | sed -n '1p' || true)
-        if [ -n "$window_id" ]; then
-            printf '%s\n' "$window_id"
-            return 0
-        fi
-        attempt=$((attempt + 1))
-        sleep 1
-    done
-    echo "Jungla: GTKdialog window '$title' did not appear after 20 seconds." >&2
-    cat "$output" >&2
-    return 1
-}
 
 echo "Jungla: starting top panel" >> "$LOG"
 gtkdialog --program=TOP >"$TOP_LOG" 2>&1 &
 TOP_PID=$!
 echo "$TOP_PID" >> "$PIDS"
-TOP_ID=$(find_window "Jungla Menu Bar" "$TOP_PID" "$TOP_LOG")
+
+# xdotool waits for the real window event; there is no sleep or retry loop.
+if ! TOP_ID=$(xdotool search --sync --onlyvisible --name '^Jungla Menu Bar$' 2>>"$TOP_LOG"); then
+    echo "Jungla: cannot find the top panel window." >&2
+    cat "$TOP_LOG" >&2
+    exit 1
+fi
+
 set -- $(xdotool getdisplaygeometry)
 SCREEN_W=$1
 SCREEN_H=$2
@@ -101,7 +87,13 @@ echo "Jungla: starting dock" >> "$LOG"
 gtkdialog --program=DOCK >"$DOCK_LOG" 2>&1 &
 DOCK_PID=$!
 echo "$DOCK_PID" >> "$PIDS"
-DOCK_ID=$(find_window "Jungla Dock" "$DOCK_PID" "$DOCK_LOG")
+
+if ! DOCK_ID=$(xdotool search --sync --onlyvisible --name '^Jungla Dock$' 2>>"$DOCK_LOG"); then
+    echo "Jungla: cannot find the dock window." >&2
+    cat "$DOCK_LOG" >&2
+    exit 1
+fi
+
 DOCK_W=620
 DOCK_H=84
 [ "$SCREEN_W" -ge 700 ] || DOCK_W=$((SCREEN_W - 24))
@@ -112,6 +104,4 @@ xdotool windowmove "$DOCK_ID" "$DOCK_X" "$DOCK_Y"
 xdotool windowraise "$DOCK_ID"
 
 echo "Jungla: top panel and dock are running." >> "$LOG"
-while kill -0 "$TOP_PID" 2>/dev/null && kill -0 "$DOCK_PID" 2>/dev/null; do
-    sleep 1
-done
+wait "$TOP_PID"
