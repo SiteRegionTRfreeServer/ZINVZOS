@@ -32,25 +32,23 @@ trap 'exit 1' HUP INT TERM
 
 TOP='
 <window title="Jungla Menu Bar" decorated="false" resizable="false">
-  <hbox spacing="10" border-width="5">
-    <button tooltip-text="Jungla menu"><label>🐧</label><action>jungla-menu &amp;</action></button>
-    <button><label>Jungla</label><action>jungla-menu &amp;</action></button>
-    <button><label>File</label><action>jungla-menu files &amp;</action></button>
+  <hbox spacing="8" border-width="5">
+    <button tooltip-text="Jungla applications"><label>🐧 Jungla</label><action>jungla-menu &amp;</action></button>
+    <button><label>Files</label><action>pcmanfm &amp;</action></button>
     <button><label>Edit</label><action>l3afpad &amp;</action></button>
     <button><label>View</label><action>obconf &amp;</action></button>
     <button><label>Go</label><action>pcmanfm &amp;</action></button>
-    <button><label>Window</label><action>obconf &amp;</action></button>
     <button><label>Help</label><action>jungla-about &amp;</action></button>
-    <text><label> </label></text>
-    <button tooltip-text="System settings"><label>⚙</label><action>jungla-settings &amp;</action></button>
-    <button tooltip-text="Current time"><label>'"$(date '+%H:%M')"' </label></button>
+    <text><label>       </label></text>
+    <button tooltip-text="System settings"><label>⚙ Settings</label><action>jungla-settings &amp;</action></button>
+    <button tooltip-text="Clock"><label>'"$(date '+%H:%M')"' </label></button>
   </hbox>
 </window>'
 DOCK='
 <window title="Jungla Dock" decorated="false" resizable="false">
-  <hbox spacing="12" border-width="10">
+  <hbox spacing="14" border-width="12">
     <button tooltip-text="Applications"><label>🐧</label><action>jungla-menu &amp;</action></button>
-    <button tooltip-text="Files"><label>📁</label><action>pcmanfm &amp;</action></button>
+    <button tooltip-text="File manager"><label>📁</label><action>pcmanfm &amp;</action></button>
     <button tooltip-text="Web browser"><label>🌐</label><action>firefox &amp;</action></button>
     <button tooltip-text="Terminal"><label>▣</label><action>lxterminal &amp;</action></button>
     <button tooltip-text="Text editor"><label>✎</label><action>l3afpad &amp;</action></button>
@@ -66,9 +64,9 @@ find_window() {
     pid=$2
     output=$3
     attempt=0
-    # Retry immediately: do not add a visible startup delay while waiting for GTKdialog.
-    # The retry limit prevents an infinite loop if the window fails to appear.
-    while [ "$attempt" -lt 50 ]; do
+    # Wait only for the actual GTKdialog window; no fixed startup sleep.
+    # A one-second retry interval avoids a CPU-burning busy loop on BusyBox ash.
+    while [ "$attempt" -lt 20 ]; do
         if ! kill -0 "$pid" 2>/dev/null; then
             echo "Jungla: gtkdialog exited before creating '$title'." >&2
             cat "$output" >&2
@@ -80,8 +78,9 @@ find_window() {
             return 0
         fi
         attempt=$((attempt + 1))
+        sleep 1
     done
-    echo "Jungla: GTKdialog window '$title' did not appear after 50 immediate checks." >&2
+    echo "Jungla: GTKdialog window '$title' did not appear after 20 seconds." >&2
     cat "$output" >&2
     return 1
 }
@@ -94,20 +93,23 @@ TOP_ID=$(find_window "Jungla Menu Bar" "$TOP_PID" "$TOP_LOG")
 set -- $(xdotool getdisplaygeometry)
 SCREEN_W=$1
 SCREEN_H=$2
-xdotool windowsize "$TOP_ID" "$SCREEN_W" 38
+xdotool windowsize "$TOP_ID" "$SCREEN_W" 42
 xdotool windowmove "$TOP_ID" 0 0
+xdotool windowraise "$TOP_ID"
 
 echo "Jungla: starting dock" >> "$LOG"
 gtkdialog --program=DOCK >"$DOCK_LOG" 2>&1 &
 DOCK_PID=$!
 echo "$DOCK_PID" >> "$PIDS"
 DOCK_ID=$(find_window "Jungla Dock" "$DOCK_PID" "$DOCK_LOG")
-DOCK_W=560
-DOCK_H=76
+DOCK_W=620
+DOCK_H=84
+[ "$SCREEN_W" -ge 700 ] || DOCK_W=$((SCREEN_W - 24))
 DOCK_X=$(( (SCREEN_W - DOCK_W) / 2 ))
 DOCK_Y=$(( SCREEN_H - DOCK_H - 18 ))
 xdotool windowsize "$DOCK_ID" "$DOCK_W" "$DOCK_H"
 xdotool windowmove "$DOCK_ID" "$DOCK_X" "$DOCK_Y"
+xdotool windowraise "$DOCK_ID"
 
 echo "Jungla: top panel and dock are running." >> "$LOG"
 while kill -0 "$TOP_PID" 2>/dev/null && kill -0 "$DOCK_PID" 2>/dev/null; do
