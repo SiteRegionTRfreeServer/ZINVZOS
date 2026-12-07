@@ -1,0 +1,22 @@
+# Jungla Aqua GTK+ 2 theme: rainforest greens with clear-water highlights.
+gtk_color_scheme = "bg_color:#153b32\nfg_color:#effff8\nbase_color:#f5fff9\ntext_color:#153b32\nselected_bg_color:#27b8a5\nselected_fg_color:#ffffff\ntooltip_bg_color:#e1fff4\ntooltip_fg_color:#153b32"
+
+style "jungla-default" {
+    bg[NORMAL] = "#153b32"
+    bg[ACTIVE] = "#0e2d27"
+    bg[PRELIGHT] = "#286b59"
+    bg[SELECTED] = "#27b8a5"
+    fg[NORMAL] = "#effff8"
+    fg[ACTIVE] = "#ffffff"
+    fg[PRELIGHT] = "#ffffff"
+    fg[SELECTED] = "#ffffff"
+    base[NORMAL] = "#f5fff9"
+    base[ACTIVE] = "#d9fff0"
+    base[PRELIGHT] = "#ffffff"
+    base[SELECTED] = "#27b8a5"
+    text[NORMAL] = "#153b32"
+    text[SELECTED] = "#ffffff"
+    xthickness = 2
+    ythickness = 2
+}
+class "*" style "jungla-default"
