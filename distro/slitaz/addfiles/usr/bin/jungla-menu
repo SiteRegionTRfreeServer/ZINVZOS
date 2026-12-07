@@ -1,10 +1,9 @@
 #!/bin/sh
-# Compact application menu for Jungla.
 set -eu
 MENU='
-<window title="Jungla" width-request="300">
+<window title="Jungla Applications" width-request="300">
  <vbox border-width="12" spacing="8">
-  <text><label>🐧  Jungla Applications</label></text>
+  <text><label>Jungla Applications</label></text>
   <button><label>Files</label><action>pcmanfm &amp;</action><action>exit:0</action></button>
   <button><label>Web Browser</label><action>firefox &amp;</action><action>exit:0</action></button>
   <button><label>Terminal</label><action>lxterminal &amp;</action><action>exit:0</action></button>
@@ -14,4 +13,5 @@ MENU='
   <button><label>About Jungla</label><action>jungla-about &amp;</action><action>exit:0</action></button>
  </vbox>
 </window>'
+export MENU
 gtkdialog --program=MENU

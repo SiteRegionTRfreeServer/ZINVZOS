@@ -12,4 +12,5 @@ SETTINGS='
   <button><label>Close</label><action>exit:0</action></button>
  </vbox>
 </window>'
+export SETTINGS
 gtkdialog --program=SETTINGS

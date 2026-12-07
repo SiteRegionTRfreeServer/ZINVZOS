@@ -9,14 +9,17 @@ command -v xdotool >/dev/null 2>&1 || { echo "Jungla: xdotool is required." >&2;
 RUNTIME="${XDG_RUNTIME_DIR:-/tmp}/jungla-$(id -u)"
 mkdir -p "$RUNTIME"
 chmod 0700 "$RUNTIME"
+LOCK="$RUNTIME/instance.lock"
+if ! mkdir "$LOCK" 2>/dev/null; then
+    echo "Jungla: another instance is already running." >> "$RUNTIME/jungla.log"
+    exit 0
+fi
 LOG="$RUNTIME/jungla.log"
 TOP_LOG="$RUNTIME/top.log"
 DOCK_LOG="$RUNTIME/dock.log"
-PIDS="$RUNTIME/pids"
 : > "$LOG"
 : > "$TOP_LOG"
 : > "$DOCK_LOG"
-: > "$PIDS"
 
 TOP_PID=
 DOCK_PID=
@@ -25,25 +28,23 @@ cleanup() {
     [ -z "$DOCK_PID" ] || kill "$DOCK_PID" 2>/dev/null || true
     [ -z "$TOP_PID" ] || wait "$TOP_PID" 2>/dev/null || true
     [ -z "$DOCK_PID" ] || wait "$DOCK_PID" 2>/dev/null || true
-    rm -f "$PIDS"
+    rmdir "$LOCK" 2>/dev/null || true
 }
 trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
 
-# GTKdialog's parser accepts plain labels and action commands. Keep the
-# markup deliberately simple: no XML entities, shell substitutions or emoji.
 TOP='
 <window title="Jungla Menu Bar" decorated="false" resizable="false">
   <vbox>
     <hbox spacing="8" border-width="5">
-      <button><label>ZIVNZ</label><action>jungla-menu</action></button>
-      <button><label>Files</label><action>pcmanfm</action></button>
-      <button><label>Edit</label><action>l3afpad</action></button>
-      <button><label>View</label><action>obconf</action></button>
-      <button><label>Places</label><action>pcmanfm</action></button>
-      <button><label>Help</label><action>jungla-about</action></button>
+      <button><label>ZIVNZ</label><action>jungla-menu &amp;</action></button>
+      <button><label>Files</label><action>pcmanfm &amp;</action></button>
+      <button><label>Edit</label><action>l3afpad &amp;</action></button>
+      <button><label>View</label><action>obconf &amp;</action></button>
+      <button><label>Places</label><action>pcmanfm &amp;</action></button>
       <text><label>Jungla - Jungle meets Aqua</label></text>
-      <button><label>Settings</label><action>jungla-settings</action></button>
+      <button><label>Help</label><action>jungla-about &amp;</action></button>
+      <button><label>Settings</label><action>jungla-settings &amp;</action></button>
     </hbox>
   </vbox>
 </window>'
@@ -51,13 +52,13 @@ DOCK='
 <window title="Jungla Dock" decorated="false" resizable="false">
   <vbox>
     <hbox spacing="14" border-width="12">
-      <button><label>Menu</label><action>jungla-menu</action></button>
-      <button><label>Files</label><action>pcmanfm</action></button>
-      <button><label>Browser</label><action>firefox</action></button>
-      <button><label>Terminal</label><action>lxterminal</action></button>
-      <button><label>Editor</label><action>l3afpad</action></button>
-      <button><label>Settings</label><action>jungla-settings</action></button>
-      <button><label>Archives</label><action>xarchiver</action></button>
+      <button><label>Menu</label><action>jungla-menu &amp;</action></button>
+      <button><label>Files</label><action>pcmanfm &amp;</action></button>
+      <button><label>Browser</label><action>firefox &amp;</action></button>
+      <button><label>Terminal</label><action>lxterminal &amp;</action></button>
+      <button><label>Editor</label><action>l3afpad &amp;</action></button>
+      <button><label>Settings</label><action>jungla-settings &amp;</action></button>
+      <button><label>Archives</label><action>xarchiver &amp;</action></button>
     </hbox>
   </vbox>
 </window>'
@@ -67,9 +68,6 @@ export TOP DOCK
 echo "Jungla: starting top panel" >> "$LOG"
 gtkdialog --program=TOP >"$TOP_LOG" 2>&1 &
 TOP_PID=$!
-echo "$TOP_PID" >> "$PIDS"
-
-# xdotool waits for the real window event; there is no sleep or retry loop.
 if ! TOP_ID=$(xdotool search --sync --onlyvisible --name '^Jungla Menu Bar$' 2>>"$TOP_LOG"); then
     echo "Jungla: cannot find the top panel window." >&2
     cat "$TOP_LOG" >&2
@@ -86,8 +84,6 @@ xdotool windowraise "$TOP_ID"
 echo "Jungla: starting dock" >> "$LOG"
 gtkdialog --program=DOCK >"$DOCK_LOG" 2>&1 &
 DOCK_PID=$!
-echo "$DOCK_PID" >> "$PIDS"
-
 if ! DOCK_ID=$(xdotool search --sync --onlyvisible --name '^Jungla Dock$' 2>>"$DOCK_LOG"); then
     echo "Jungla: cannot find the dock window." >&2
     cat "$DOCK_LOG" >&2
