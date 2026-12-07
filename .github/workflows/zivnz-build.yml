@@ -22,7 +22,7 @@ jobs:
       - name: Checkout branch under test
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ github.sha }}
           fetch-depth: 1
       - name: Install build dependencies
         run: |
