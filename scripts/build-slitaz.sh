@@ -49,6 +49,36 @@ cp -a "$UPSTREAM_FLAVOR/." "$FLAVOR_DIR/"
 cp "$CUSTOM_DIR/receipt" "$FLAVOR_DIR/receipt"
 awk '$0 !~ /^cocon(-.*)?$/ && $0 != "slitaz-pocket-guide" { print }' "$FLAVOR_DIR/packages.list" > "$FLAVOR_DIR/packages.list.zivnz"
 mv "$FLAVOR_DIR/packages.list.zivnz" "$FLAVOR_DIR/packages.list"
+if grep -qx 'slitaz-pocket-guide' "$FLAVOR_DIR/packages.list" || grep -Eq '^cocon(-.*)?for package in \
+    openbox obconf obconf-lang \
+    pcmanfm pcmanfm-lang gtkdialog slim xdotool \
+    firefox-official firefox-official-langpack-it \
+    lxterminal lxappearance lxde-icon-theme \
+    xarchiver mtpaint galculator l3afpad gpicview; do
+    if ! grep -qx "$package" "$FLAVOR_DIR/packages.list"; then
+        printf '%s\n' "$package" >> "$FLAVOR_DIR/packages.list"
+    fi
+done
+mkdir -p "$FLAVOR_DIR/addfiles"
+cp -a "$CUSTOM_DIR/addfiles/." "$FLAVOR_DIR/addfiles/"
+rm -rf "$FLAVOR_DIR/addfiles/etc/xdg/cocon"
+cp "$CUSTOM_DIR/distro.sh" "$FLAVOR_DIR/distro.sh"
+chmod +x "$FLAVOR_DIR/distro.sh"
+find "$FLAVOR_DIR/addfiles/usr/bin" -type f -name 'jungla*' -exec chmod 0755 {} \;
+chmod +x "$FLAVOR_DIR/addfiles/etc/xdg/openbox/autostart"
+if [ -f "$FLAVOR_DIR/addfiles/etc/skel/.config/openbox/autostart.sh" ]; then
+    chmod +x "$FLAVOR_DIR/addfiles/etc/skel/.config/openbox/autostart.sh"
+fi
+export SLITAZ="$WORK_DIR"
+bash "$METIER_DIR/metier" version
+bash "$METIER_DIR/metier" check zivnz-x86_64
+bash "$METIER_DIR/metier" build zivnz-x86_64 --arch x86_64 --channel "$CHANNEL" --compression xz --mirror "$MIRROR" --base "$WORK_DIR" --output "$ROOT_DIR/dist"
+echo "ZIVNZ ISO output:"
+find "$ROOT_DIR/dist" -maxdepth 1 -type f -name '*.iso' -print
+ "$FLAVOR_DIR/packages.list"; then
+    echo "Unavailable legacy packages remain in the ZIVNZ flavor." >&2
+    exit 1
+fi
 for package in \
     openbox obconf obconf-lang \
     pcmanfm pcmanfm-lang gtkdialog slim xdotool \
