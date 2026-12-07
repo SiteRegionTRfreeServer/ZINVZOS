@@ -11,7 +11,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: zivnz-slitaz-build-v2-${{ github.ref }}
+  group: zivnz-slitaz-build-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   build-amd64:

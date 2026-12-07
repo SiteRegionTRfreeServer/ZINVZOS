@@ -47,7 +47,7 @@ rm -rf "$FLAVOR_DIR"
 mkdir -p "$FLAVOR_DIR"
 cp -a "$UPSTREAM_FLAVOR/." "$FLAVOR_DIR/"
 cp "$CUSTOM_DIR/receipt" "$FLAVOR_DIR/receipt"
-awk '$0 !~ /^cocon(-.*)?$/ && $0 != "slitaz-pocket-guide" { print }' "$FLAVOR_DIR/packages.list" > "$FLAVOR_DIR/packages.list.zivnz"
+awk '$0 !~ /^cocon(-.*)?$/ { print }' "$FLAVOR_DIR/packages.list" > "$FLAVOR_DIR/packages.list.zivnz"
 mv "$FLAVOR_DIR/packages.list.zivnz" "$FLAVOR_DIR/packages.list"
 for package in \
     openbox obconf obconf-lang \
