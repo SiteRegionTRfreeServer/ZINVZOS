@@ -66,9 +66,9 @@ find_window() {
     pid=$2
     output=$3
     attempt=0
-    # BusyBox sleep on SliTaz accepts whole seconds, not fractions.
-    # Ten one-second checks give GTKdialog up to ten seconds to create its window.
-    while [ "$attempt" -lt 10 ]; do
+    # Retry immediately: do not add a visible startup delay while waiting for GTKdialog.
+    # The retry limit prevents an infinite loop if the window fails to appear.
+    while [ "$attempt" -lt 50 ]; do
         if ! kill -0 "$pid" 2>/dev/null; then
             echo "Jungla: gtkdialog exited before creating '$title'." >&2
             cat "$output" >&2
@@ -80,9 +80,8 @@ find_window() {
             return 0
         fi
         attempt=$((attempt + 1))
-        sleep 1
     done
-    echo "Jungla: timed out waiting for '$title' (10 seconds)." >&2
+    echo "Jungla: GTKdialog window '$title' did not appear after 50 immediate checks." >&2
     cat "$output" >&2
     return 1
 }
