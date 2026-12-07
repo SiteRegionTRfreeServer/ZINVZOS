@@ -1,6 +1,7 @@
 #!/bin/sh
-# Jungla runs as the desktop shell; Openbox remains the window manager.
+# Jungla is launched immediately; its own readiness check waits for GTKdialog windows.
+# Openbox remains the window manager.
 if ! pidof pcmanfm >/dev/null 2>&1; then
-    (sleep 1; pcmanfm --desktop) &
+    pcmanfm --desktop >/tmp/jungla-desktop.log 2>&1 &
 fi
-(sleep 3; jungla >/tmp/jungla.log 2>&1) &
+jungla >/tmp/jungla.log 2>&1 &
