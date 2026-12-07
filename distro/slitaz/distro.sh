@@ -5,8 +5,7 @@ mkdir -p "$ROOTFS/etc" "$ROOTFS/usr/share" "$ROOTFS/usr/lib" \
     "$ROOTFS/usr/bin" "$ROOTFS/etc/slitaz" \
     "$ROOTFS/etc/skel/.config/slitaz" \
     "$ROOTFS/etc/skel/.config/openbox" \
-    "$ROOTFS/etc/skel/.config/gtk-3.0" \
-    "$ROOTFS/etc/skel/.config/pcmanfm/LXDE"
+    "$ROOTFS/etc/skel/.config/gtk-3.0"
 cat > "$ROOTFS/etc/zivnz-release" <<'EOF'
 ZIVNZ OS 0.3.0
 Base: SliTaz GNU/Linux 5.1 x86_64
@@ -35,19 +34,6 @@ cat > "$ROOTFS/etc/skel/.config/gtk-3.0/settings.ini" <<'EOF'
 gtk-theme-name=Jungla-Aqua
 gtk-font-name=Sans 9
 gtk-application-prefer-dark-theme=1
-EOF
-cat > "$ROOTFS/etc/skel/.config/pcmanfm/LXDE/desktop-items-0.conf" <<'EOF'
-[*]
-wallpaper=/usr/share/backgrounds/jungla.svg
-wallpaper_mode=stretch
-desktop_bg=#082c32
-desktop_fg=#e6fff6
-desktop_shadow=#000000
-show_wm_menu=0
-sort=mtime;ascending;
-show_documents=0
-show_trash=1
-show_mounts=1
 EOF
 cat > "$ROOTFS/usr/bin/zivnz-session" <<'EOF'
 #!/bin/sh
@@ -78,12 +64,11 @@ if [ -f "$ROOTFS/etc/rcS.conf" ]; then
         printf '\nLOGIN_MANAGER="slim"\n' >> "$ROOTFS/etc/rcS.conf"
     fi
 fi
-# Jungla is launched only by the system Openbox autostart. The per-user
-# autostart starts only the wallpaper/desktop manager, preventing duplicates.
 cat > "$ROOTFS/etc/skel/.config/openbox/autostart.sh" <<'EOF'
 #!/bin/sh
 if ! pidof pcmanfm >/dev/null 2>&1; then
     pcmanfm --desktop >/tmp/jungla-desktop.log 2>&1 &
 fi
+jungla >/tmp/jungla.log 2>&1 &
 EOF
 chmod 0755 "$ROOTFS/etc/skel/.config/openbox/autostart.sh"
