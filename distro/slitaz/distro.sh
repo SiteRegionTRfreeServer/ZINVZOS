@@ -4,7 +4,8 @@ ROOTFS=${ROOTFS:-"${1:?Usage: distro.sh WORKDIR}/rootfs"}
 mkdir -p "$ROOTFS/etc" "$ROOTFS/usr/share" "$ROOTFS/usr/lib" \
     "$ROOTFS/usr/bin" "$ROOTFS/etc/slitaz" \
     "$ROOTFS/etc/skel/.config/slitaz" \
-    "$ROOTFS/etc/skel/.config/openbox"
+    "$ROOTFS/etc/skel/.config/openbox" \
+    "$ROOTFS/etc/skel/.config/gtk-3.0"
 cat > "$ROOTFS/etc/zivnz-release" <<'EOF'
 ZIVNZ OS 0.3.0
 Base: SliTaz GNU/Linux 5.1 x86_64
@@ -24,6 +25,16 @@ TERMINAL="lxterminal"
 WINDOW_MANAGER="openbox-session"
 EOF
 cp "$ROOTFS/etc/slitaz/applications.conf" "$ROOTFS/etc/skel/.config/slitaz/applications.conf"
+cat > "$ROOTFS/etc/skel/.gtkrc-2.0" <<'EOF'
+gtk-theme-name="Jungla-Aqua"
+gtk-font-name="Sans 9"
+EOF
+cat > "$ROOTFS/etc/skel/.config/gtk-3.0/settings.ini" <<'EOF'
+[Settings]
+gtk-theme-name=Jungla-Aqua
+gtk-font-name=Sans 9
+gtk-application-prefer-dark-theme=1
+EOF
 cat > "$ROOTFS/usr/bin/zivnz-session" <<'EOF'
 #!/bin/sh
 exec /usr/bin/openbox-session
