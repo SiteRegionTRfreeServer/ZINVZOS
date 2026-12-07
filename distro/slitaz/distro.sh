@@ -26,7 +26,7 @@ WINDOW_MANAGER="openbox-session"
 EOF
 cp "$ROOTFS/etc/slitaz/applications.conf" "$ROOTFS/etc/skel/.config/slitaz/applications.conf"
 cat > "$ROOTFS/etc/skel/.gtkrc-2.0" <<'EOF'
-gtk-theme-name="Jungla-Aqua"
+include "/usr/share/themes/Jungla-Aqua/gtk-2.0/gtkrc"
 gtk-font-name="Sans 9"
 EOF
 cat > "$ROOTFS/etc/skel/.config/gtk-3.0/settings.ini" <<'EOF'
