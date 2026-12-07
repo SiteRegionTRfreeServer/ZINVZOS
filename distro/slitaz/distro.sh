@@ -56,8 +56,8 @@ fi
 cat > "$ROOTFS/etc/skel/.config/openbox/autostart.sh" <<'EOF'
 #!/bin/sh
 if ! pidof pcmanfm >/dev/null 2>&1; then
-    (sleep 1; pcmanfm --desktop) &
+    pcmanfm --desktop >/tmp/jungla-desktop.log 2>&1 &
 fi
-(sleep 3; jungla >/tmp/jungla.log 2>&1) &
+jungla >/tmp/jungla.log 2>&1 &
 EOF
 chmod 0755 "$ROOTFS/etc/skel/.config/openbox/autostart.sh"
